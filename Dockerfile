@@ -7,7 +7,9 @@ RUN npm ci --omit=dev
 
 COPY . .
 
-ENV PORT=3000
-EXPOSE 3000
+RUN mkdir -p /app/data/rooms && chmod -R 777 /app/data
+
+ENV PORT=7860
+EXPOSE 7860
 
 CMD ["node", "src/server.js"]

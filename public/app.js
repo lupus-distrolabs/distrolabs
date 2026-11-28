@@ -1,5 +1,10 @@
 // Distrolabs — TikTok Live x Roblox Bridge (Claymorphism 3D Audio Converter Theme)
-let API_BASE = (localStorage.getItem('distrolabs_backend_url') || '').replace(/\/+$/, '');
+const DEFAULT_REMOTE_BACKEND = 'https://environments-quad-increased-dude.trycloudflare.com';
+const isVercelHost = window.location.hostname.endsWith('.vercel.app');
+let API_BASE = (
+  localStorage.getItem('distrolabs_backend_url') ||
+  (isVercelHost ? DEFAULT_REMOTE_BACKEND : '')
+).replace(/\/+$/, '');
 let currentRoomId = null;
 let currentConfig = null;
 let socket = null;
