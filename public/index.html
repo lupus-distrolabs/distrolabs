@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Distrolabs — TikTok Live × Roblox</title>
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="min-h-screen antialiased pb-24">
+
+  <!-- 3D Donut Splash Screen (Distrolabs Audio style) -->
+  <div id="splashScreen" aria-label="Loading">
+    <div class="donut-3d-wrap">
+      <div class="donut-3d-lip"></div>
+      <div class="donut-3d-ring"></div>
+      <div class="donut-center-logo">
+        <img src="/logo.png" alt="Distrolabs" />
+      </div>
+    </div>
+    <h1 class="mt-5 text-lg font-extrabold tracking-tight">Distrolabs</h1>
+    <p id="splashStatus" class="mt-1 text-xs font-medium text-muted">Menyiapkan TikTok × Roblox Bridge...</p>
+  </div>
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 border-b border-white/10 backdrop-blur-md" style="background: color-mix(in srgb, var(--bg-page) 88%, transparent);">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-white/15 shadow-md" style="border-bottom: 3px solid var(--accent-dark);">
+          <img src="/logo.png" alt="Distrolabs Logo" class="h-full w-full object-cover" />
+        </div>
+        <div class="min-w-0">
+          <h1 id="pageTitle" class="truncate text-base font-extrabold tracking-tight">Distrolabs</h1>
+          <p class="truncate text-[11px] text-muted">TikTok Live × Roblox Bridge</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="clay-btn px-2.5 py-1.5 text-[11px] pointer-events-none">
+          <span id="tiktokDot" class="status-dot off"></span>
+          <span id="tiktokStatusText" class="max-w-[110px] truncate">TikTok: Offline</span>
+        </div>
+        <div class="clay-btn px-2.5 py-1.5 text-[11px] pointer-events-none">
+          <span id="robloxDot" class="status-dot off"></span>
+          <span id="robloxStatusText" class="hidden sm:inline">Roblox: Menunggu</span>
+          <span id="robloxStatusShort" class="sm:hidden">Roblox</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="mx-auto max-w-5xl px-4 pt-4 space-y-4">
+
+    <!-- Backend URL Banner (otomatis muncul jika frontend di-host terpisah di Vercel) -->
+    <section id="backendBanner" class="clay-card clay-card-accent hidden p-4 space-y-2.5">
+      <div class="flex items-center gap-2 text-xs font-bold">
+        <i data-lucide="server" class="h-4 w-4" style="color: var(--accent);"></i>
+        <span>Mode Frontend Terpisah (Vercel): Sambungkan ke URL Backend Bridge</span>
+      </div>
+      <div class="flex flex-col gap-2 sm:flex-row">
+        <input id="backendUrlInput" type="url" placeholder="https://distrolabs-bridge.onrender.com" class="clay-input flex-1 px-3.5 py-2 text-xs" />
+        <button id="saveBackendUrlBtn" type="button" class="clay-btn clay-btn-accent px-4 py-2 text-xs">Sambungkan</button>
+      </div>
+    </section>
+
+    <!-- Multi-User Room Bar -->
+    <section class="clay-card p-3.5 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-xs font-semibold text-muted">Room:</span>
+        <code id="roomIdDisplay" class="clay-input px-2.5 py-1 text-xs font-bold" style="color: var(--accent);">Memuat...</code>
+        <button id="copyRoomLinkBtn" type="button" class="clay-btn px-2.5 py-1.5 text-[11px]">
+          <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+          <span>Copy Link</span>
+        </button>
+      </div>
+      <div class="flex items-center gap-2">
+        <input id="switchRoomInput" type="text" placeholder="Kode Room lain..." class="clay-input w-36 sm:w-40 px-3 py-1.5 text-xs" />
+        <button id="switchRoomBtn" type="button" class="clay-btn px-3 py-1.5 text-xs">Masuk</button>
+        <button id="newRoomBtn" type="button" class="clay-btn px-3 py-1.5 text-xs" title="Buat Room Baru">
+          <i data-lucide="plus" class="h-3.5 w-3.5"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 1: LIVE DASHBOARD ==================== -->
+    <div id="tab-dashboard" class="space-y-4">
+      <!-- Connect + Stats -->
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <!-- Connect Card -->
+        <section class="clay-card clay-card-accent p-4 space-y-3 lg:col-span-7">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold flex items-center gap-2">
+              <i data-lucide="radio" class="h-4 w-4" style="color: var(--accent);"></i>
+              <span>Hubungkan TikTok Live</span>
+            </h2>
+            <div class="flex items-center gap-3 text-[11px] font-semibold text-muted">
+              <span>Penonton: <strong id="viewerCount" class="text-[var(--text-main)]">0</strong></span>
+              <span>Antrean: <strong id="queueCount" class="text-[var(--text-main)]">0</strong></span>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <div class="relative flex-1">
+              <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-muted">@</span>
+              <input id="usernameInput" type="text" placeholder="username_tiktok" class="clay-input w-full py-2.5 pl-8 pr-3.5 text-sm font-medium" />
+            </div>
+            <button id="connectBtn" type="button" class="clay-btn clay-btn-accent px-5 py-2.5 text-xs">
+              <i data-lucide="plug" class="h-4 w-4"></i>
+              <span>Hubungkan</span>
+            </button>
+            <button id="disconnectBtn" type="button" class="clay-btn clay-btn-danger hidden px-5 py-2.5 text-xs">
+              <i data-lucide="unplug" class="h-4 w-4"></i>
+              <span>Putuskan</span>
+            </button>
+          </div>
+          <p class="text-[11px] text-muted">Masukkan username TikTok yang sedang live. Tidak perlu login akun TikTok.</p>
+        </section>
+
+        <!-- Stats Grid -->
+        <section class="clay-card p-4 lg:col-span-5">
+          <div class="grid grid-cols-2 gap-2.5 h-full">
+            <div class="rounded-2xl p-3 flex flex-col justify-between" style="background: var(--bg-input); border: 1px solid var(--border-card);">
+              <span class="text-[11px] font-semibold text-muted">Gift Masuk</span>
+              <strong id="statGifts" class="text-2xl font-extrabold text-rose-400">0</strong>
+            </div>
+            <div class="rounded-2xl p-3 flex flex-col justify-between" style="background: var(--bg-input); border: 1px solid var(--border-card);">
+              <span class="text-[11px] font-semibold text-muted">Chat</span>
+              <strong id="statChats" class="text-2xl font-extrabold text-cyan-400">0</strong>
+            </div>
+            <div class="rounded-2xl p-3 flex flex-col justify-between" style="background: var(--bg-input); border: 1px solid var(--border-card);">
+              <span class="text-[11px] font-semibold text-muted">Total Like</span>
+              <strong id="statLikes" class="text-2xl font-extrabold text-amber-400">0</strong>
+            </div>
+            <div class="rounded-2xl p-3 flex flex-col justify-between" style="background: var(--bg-input); border: 1px solid var(--border-card);">
+              <span class="text-[11px] font-semibold text-muted">Ke Roblox</span>
+              <strong id="statSent" class="text-2xl font-extrabold text-emerald-400">0</strong>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Simulator + Live Event Feed -->
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <!-- Simulator Card -->
+        <section class="clay-card p-4 space-y-3.5 lg:col-span-5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold flex items-center gap-2">
+              <i data-lucide="zap" class="h-4 w-4" style="color: var(--accent);"></i>
+              <span>Simulator Test Roblox</span>
+            </h2>
+            <span class="rounded-lg px-2 py-0.5 text-[10px] font-bold" style="background: var(--bg-input); color: var(--accent); border: 1px solid var(--border-card);">Tanpa Live</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" class="clay-btn py-2.5 px-3 text-xs justify-start" data-sim="rose">🌹 Gift: Rose</button>
+            <button type="button" class="clay-btn py-2.5 px-3 text-xs justify-start" data-sim="galaxy">🌌 Gift: Galaxy</button>
+            <button type="button" class="clay-btn py-2.5 px-3 text-xs justify-start" data-sim="lompat">💬 !lompat</button>
+            <button type="button" class="clay-btn py-2.5 px-3 text-xs justify-start" data-sim="lari">⚡ !lari</button>
+            <button type="button" class="clay-btn py-2.5 px-3 text-xs justify-start" data-sim="terbang">🚀 !terbang</button>
+            <button type="button" class="clay-btn py-2.5 px-3 text-xs justify-start" data-sim="like">❤️ +50 Likes</button>
+            <button type="button" class="clay-btn py-2.5 px-3 text-xs justify-start" data-sim="follow">➕ Follow</button>
+            <button type="button" class="clay-btn py-2.5 px-3 text-xs justify-start" data-sim="share">🔗 Share</button>
+          </div>
+
+          <div class="border-t border-white/10 pt-3 space-y-2">
+            <p class="text-xs font-bold text-muted">Kirim Aksi Custom</p>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="simActionSelect" class="clay-input px-3 py-2 text-xs font-semibold">
+                <option value="notify">Notifikasi UI</option>
+                <option value="spawn_part">Spawn Bola Neon</option>
+                <option value="spawn_bomb">Spawn Bom</option>
+                <option value="high_jump">Lompat Tinggi</option>
+                <option value="speed_boost">Speed Boost</option>
+                <option value="fling">Fling / Lempar</option>
+                <option value="giant">Jadi Raksasa</option>
+                <option value="tiny">Jadi Mini</option>
+                <option value="confetti">Efek Confetti</option>
+              </select>
+              <input id="simUserInput" type="text" value="DistroTester" placeholder="Nama user" class="clay-input px-3 py-2 text-xs" />
+            </div>
+            <input id="simMsgInput" type="text" value="Halo dari Distrolabs!" placeholder="Pesan notifikasi" class="clay-input w-full px-3 py-2 text-xs" />
+            <button id="sendCustomSimBtn" type="button" class="clay-btn clay-btn-accent w-full py-2.5 text-xs">
+              <i data-lucide="send" class="h-3.5 w-3.5"></i>
+              <span>Kirim ke Roblox</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Live Event Feed -->
+        <section class="clay-card p-4 flex flex-col lg:col-span-7" style="max-height: 490px;">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-extrabold flex items-center gap-2">
+              <i data-lucide="activity" class="h-4 w-4" style="color: var(--accent);"></i>
+              <span>Live Event Log</span>
+            </h2>
+            <button id="clearFeedBtn" type="button" class="clay-btn px-2.5 py-1 text-[11px]">Bersihkan</button>
+          </div>
+          <div id="feedList" class="custom-scrollbar flex-1 space-y-2 overflow-y-auto pr-1">
+            <div class="py-16 text-center text-xs text-muted">Belum ada event masuk. Hubungkan ke TikTok Live atau coba Simulator.</div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE 2: MAPPINGS ==================== -->
+    <div id="tab-mappings" class="hidden space-y-4">
+      <section class="clay-card p-4 space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-extrabold">Mapping Event → Aksi Roblox</h2>
+            <p class="text-xs text-muted">Atur efek Roblox yang aktif saat Gift, Chat, Like, Follow, atau Share masuk.</p>
+          </div>
+          <button id="addRuleBtn" type="button" class="clay-btn clay-btn-accent px-4 py-2 text-xs shrink-0">
+            <i data-lucide="plus" class="h-4 w-4"></i>
+            <span>Tambah</span>
+          </button>
+        </div>
+
+        <form id="ruleForm" class="hidden rounded-2xl p-4 space-y-3" style="background: var(--bg-input); border: 1px solid var(--border-card);">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label class="mb-1 block text-[11px] font-semibold text-muted">Tipe Event</label>
+              <select id="ruleEventType" class="clay-input w-full px-3 py-2 text-xs font-semibold">
+                <option value="gift">Gift (Hadiah)</option>
+                <option value="chat">Chat / Komentar</option>
+                <option value="like">Like (Kelipatan)</option>
+                <option value="follow">Follow</option>
+                <option value="share">Share</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-1 block text-[11px] font-semibold text-muted">Pemicu (Nama Gift / Kata / *)</label>
+              <input id="ruleMatch" type="text" placeholder="Rose / !lompat / 50 / *" required class="clay-input w-full px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[11px] font-semibold text-muted">Aksi Roblox</label>
+              <select id="ruleAction" class="clay-input w-full px-3 py-2 text-xs font-semibold">
+                <option value="notify">Notifikasi UI</option>
+                <option value="spawn_part">Spawn Bola Neon</option>
+                <option value="spawn_bomb">Spawn Bom</option>
+                <option value="high_jump">Lompat Tinggi</option>
+                <option value="speed_boost">Speed Boost</option>
+                <option value="fling">Fling / Lempar</option>
+                <option value="giant">Jadi Raksasa</option>
+                <option value="tiny">Jadi Mini</option>
+                <option value="confetti">Efek Confetti</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-1 block text-[11px] font-semibold text-muted">Jumlah / Power</label>
+              <input id="rulePower" type="number" value="5" min="1" max="500" class="clay-input w-full px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[11px] font-semibold text-muted">Durasi (detik)</label>
+              <input id="ruleDuration" type="number" value="8" min="1" max="120" class="clay-input w-full px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[11px] font-semibold text-muted">Pesan Notifikasi</label>
+              <input id="ruleMessage" type="text" placeholder="mengirim hadiah spesial!" class="clay-input w-full px-3 py-2 text-xs" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button id="cancelRuleBtn" type="button" class="clay-btn px-4 py-2 text-xs">Batal</button>
+            <button type="submit" class="clay-btn clay-btn-accent px-4 py-2 text-xs">Simpan Aturan</button>
+          </div>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-white/10 text-[11px] uppercase text-muted">
+                <th class="py-2.5 pr-3">Aktif</th>
+                <th class="py-2.5 pr-3">Event</th>
+                <th class="py-2.5 pr-3">Pemicu</th>
+                <th class="py-2.5 pr-3">Aksi</th>
+                <th class="py-2.5 pr-3">Pesan</th>
+                <th class="py-2.5 text-right">Hapus</th>
+              </tr>
+            </thead>
+            <tbody id="rulesTableBody" class="divide-y divide-white/5"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== PAGE 3: ROBLOX & SCRIPTS ==================== -->
+    <div id="tab-roblox" class="hidden space-y-4">
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <!-- Settings Card -->
+        <section class="clay-card p-4 space-y-3.5 lg:col-span-5">
+          <h2 class="text-base font-extrabold">Konfigurasi Koneksi</h2>
+
+          <form id="settingsForm" class="space-y-3">
+            <label class="flex items-center gap-2.5 text-xs font-semibold cursor-pointer">
+              <input id="pollModeCheck" type="checkbox" checked class="h-4 w-4" />
+              <span>Aktifkan HTTP Polling (Studio & Publish)</span>
+            </label>
+
+            <div>
+              <label class="mb-1 block text-[11px] font-semibold text-muted">Secret Key Room</label>
+              <input id="secretKeyInput" type="text" class="clay-input w-full px-3 py-2 text-xs font-mono" />
+            </div>
+
+            <div>
+              <label class="mb-1 block text-[11px] font-semibold text-muted">Sign API Key TikTok (Opsional)</label>
+              <input id="signApiKeyInput" type="password" placeholder="Kosongkan jika pakai mode gratis" class="clay-input w-full px-3 py-2 text-xs" />
+            </div>
+
+            <div>
+              <label class="mb-1 block text-[11px] font-semibold text-muted">Backend Server URL (Opsional untuk Vercel)</label>
+              <input id="settingsBackendUrl" type="url" placeholder="Kosongkan jika 1 server" class="clay-input w-full px-3 py-2 text-xs" />
+            </div>
+
+            <div class="border-t border-white/10 pt-3 space-y-3">
+              <label class="flex items-center gap-2.5 text-xs font-semibold cursor-pointer">
+                <input id="openCloudCheck" type="checkbox" class="h-4 w-4" />
+                <span>Aktifkan Roblox Open Cloud (MessagingService)</span>
+              </label>
+
+              <div>
+                <label class="mb-1 block text-[11px] font-semibold text-muted">Universe ID</label>
+                <input id="universeIdInput" type="text" placeholder="Contoh: 1234567890" class="clay-input w-full px-3 py-2 text-xs" />
+              </div>
+
+              <div>
+                <label class="mb-1 block text-[11px] font-semibold text-muted">Open Cloud API Key</label>
+                <input id="openCloudKeyInput" type="password" placeholder="x-api-key" class="clay-input w-full px-3 py-2 text-xs" />
+              </div>
+
+              <div>
+                <label class="mb-1 block text-[11px] font-semibold text-muted">Topic</label>
+                <input id="topicInput" type="text" value="TikTokLiveEvents" class="clay-input w-full px-3 py-2 text-xs" />
+              </div>
+            </div>
+
+            <button type="submit" class="clay-btn clay-btn-accent w-full py-2.5 text-xs">
+              <i data-lucide="save" class="h-4 w-4"></i>
+              <span>Simpan Konfigurasi</span>
+            </button>
+          </form>
+        </section>
+
+        <!-- Scripts Card -->
+        <section class="clay-card p-4 space-y-3.5 lg:col-span-7">
+          <h2 class="text-base font-extrabold">Script Roblox Studio</h2>
+          <ol class="list-decimal pl-4 text-xs text-muted space-y-1">
+            <li>Aktifkan <strong class="text-[var(--text-main)]">Allow HTTP Requests</strong> di Game Settings → Security.</li>
+            <li>Tempel <strong class="text-[var(--text-main)]">Server Script</strong> ke <code>ServerScriptService</code>.</li>
+            <li>Tempel <strong class="text-[var(--text-main)]">Client UI Script</strong> ke <code>StarterPlayerScripts</code>.</li>
+          </ol>
+
+          <div class="rounded-2xl overflow-hidden" style="background: var(--bg-input); border: 1px solid var(--border-card);">
+            <div class="flex items-center justify-between px-3.5 py-2 border-b border-white/10">
+              <span class="text-xs font-bold">1. Server Script (ServerScriptService)</span>
+              <button id="copyServerScriptBtn" type="button" class="clay-btn clay-btn-accent px-3 py-1 text-[11px]">Copy</button>
+            </div>
+            <pre id="serverScriptCode" class="custom-scrollbar max-h-48 overflow-auto p-3 font-mono text-[11px] text-muted">Memuat...</pre>
+          </div>
+
+          <div class="rounded-2xl overflow-hidden" style="background: var(--bg-input); border: 1px solid var(--border-card);">
+            <div class="flex items-center justify-between px-3.5 py-2 border-b border-white/10">
+              <span class="text-xs font-bold">2. Client UI Notifikasi (StarterPlayerScripts)</span>
+              <button id="copyClientScriptBtn" type="button" class="clay-btn clay-btn-accent px-3 py-1 text-[11px]">Copy</button>
+            </div>
+            <pre id="clientScriptCode" class="custom-scrollbar max-h-48 overflow-auto p-3 font-mono text-[11px] text-muted">Memuat...</pre>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE 4: TEMA (Distrolabs Audio style) ==================== -->
+    <div id="tab-theme" class="hidden space-y-4">
+      <section class="clay-card p-4 space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="text-base font-extrabold">Warna</h2>
+          <div class="flex items-center gap-2">
+            <button id="themeDarkBtn" type="button" class="clay-btn clay-btn-accent px-3.5 py-1.5 text-xs">
+              <i data-lucide="moon" class="h-3.5 w-3.5"></i>
+              <span>Gelap</span>
+            </button>
+            <button id="themeLightBtn" type="button" class="clay-btn px-3.5 py-1.5 text-xs">
+              <i data-lucide="sun" class="h-3.5 w-3.5"></i>
+              <span>Terang</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="colorPaletteGrid" class="grid grid-cols-6 gap-2.5 sm:gap-3"></div>
+
+        <p class="text-[11px] text-muted">
+          Warna bawaan adalah Putih. Pilihan tema diterapkan ke semua tombol 3D, tab aktif, border kartu, dan animasi donat awal.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <!-- Fixed Bottom 3D Navigation Bar (Distrolabs Audio style) -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 border-t border-white/10 px-4 py-2.5 backdrop-blur-md" style="background: color-mix(in srgb, var(--bg-page) 92%, transparent);">
+    <div class="mx-auto grid max-w-lg grid-cols-4 gap-2">
+      <button type="button" data-tab="dashboard" class="nav-tab-btn clay-btn clay-btn-accent py-2.5 text-xs">
+        <i data-lucide="radio" class="h-4 w-4"></i>
+        <span>Live</span>
+      </button>
+      <button type="button" data-tab="mappings" class="nav-tab-btn clay-btn py-2.5 text-xs">
+        <i data-lucide="sliders-horizontal" class="h-4 w-4"></i>
+        <span>Mapping</span>
+      </button>
+      <button type="button" data-tab="roblox" class="nav-tab-btn clay-btn py-2.5 text-xs">
+        <i data-lucide="code-2" class="h-4 w-4"></i>
+        <span>Roblox</span>
+      </button>
+      <button type="button" data-tab="theme" class="nav-tab-btn clay-btn py-2.5 text-xs">
+        <i data-lucide="palette" class="h-4 w-4"></i>
+        <span>Tema</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Floating Toast -->
+  <div id="toast" class="clay-card clay-card-accent fixed bottom-20 right-4 z-50 hidden px-4 py-2.5 text-xs font-bold"></div>
+
+  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

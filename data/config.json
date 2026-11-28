@@ -1,0 +1,116 @@
+{
+  "tiktokUsername": "",
+  "signApiKey": "",
+  "robloxSecret": "tiktok-roblox-secret-123",
+  "pollMode": true,
+  "openCloud": {
+    "enabled": false,
+    "universeId": "",
+    "apiKey": "",
+    "topic": "TikTokLiveEvents"
+  },
+  "mappings": [
+    {
+      "id": "rule-rose",
+      "enabled": true,
+      "eventType": "gift",
+      "match": "Rose",
+      "action": "spawn_part",
+      "params": {
+        "amount": 3,
+        "message": "mengirim Rose! Hujan bola jatuh!"
+      }
+    },
+    {
+      "id": "rule-any-gift",
+      "enabled": true,
+      "eventType": "gift",
+      "match": "*",
+      "action": "confetti",
+      "params": {
+        "amount": 1,
+        "message": "mengirim Gift!"
+      }
+    },
+    {
+      "id": "rule-galaxy",
+      "enabled": true,
+      "eventType": "gift",
+      "match": "Galaxy",
+      "action": "spawn_bomb",
+      "params": {
+        "amount": 5,
+        "power": 80,
+        "message": "mengirim GALAXY! Awas hujan bom!"
+      }
+    },
+    {
+      "id": "rule-chat-lompat",
+      "enabled": true,
+      "eventType": "chat",
+      "match": "!lompat",
+      "action": "high_jump",
+      "params": {
+        "power": 120,
+        "duration": 8,
+        "message": "memicu Lompat Tinggi!"
+      }
+    },
+    {
+      "id": "rule-chat-lari",
+      "enabled": true,
+      "eventType": "chat",
+      "match": "!lari",
+      "action": "speed_boost",
+      "params": {
+        "power": 45,
+        "duration": 8,
+        "message": "memberi Speed Boost!"
+      }
+    },
+    {
+      "id": "rule-chat-terbang",
+      "enabled": true,
+      "eventType": "chat",
+      "match": "!terbang",
+      "action": "fling",
+      "params": {
+        "power": 90,
+        "message": "melempar player ke udara!"
+      }
+    },
+    {
+      "id": "rule-like-50",
+      "enabled": true,
+      "eventType": "like",
+      "match": "50",
+      "action": "speed_boost",
+      "params": {
+        "power": 36,
+        "duration": 6,
+        "message": "mencapai 50 Like! Speed Boost!"
+      }
+    },
+    {
+      "id": "rule-follow",
+      "enabled": true,
+      "eventType": "follow",
+      "match": "*",
+      "action": "notify",
+      "params": {
+        "message": "baru saja Follow! Terima kasih!"
+      }
+    },
+    {
+      "id": "rule-share",
+      "enabled": true,
+      "eventType": "share",
+      "match": "*",
+      "action": "giant",
+      "params": {
+        "duration": 10,
+        "message": "membagikan Live! Player jadi Raksasa!"
+      }
+    }
+  ]
+}

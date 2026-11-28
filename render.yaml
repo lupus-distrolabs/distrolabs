@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: distrolabs-bridge
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node src/server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
